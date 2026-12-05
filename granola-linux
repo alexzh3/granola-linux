@@ -144,10 +144,11 @@ find_sevenzip() {
   local bin="$CACHE_DIR/7zz"
   if [[ -x "$bin" ]] && sevenzip_ok "$(sevenzip_version "$bin")"; then printf '%s\n' "$bin"; return 0; fi
   if (( DRY_RUN )); then printf '%s\n' "$bin"; return 0; fi
-  info "no 7-Zip 21.02+ on this system; fetching the static build"
+  # stdout is captured as the executable path by cmd_install.
+  info "no 7-Zip 21.02+ on this system; fetching the static build" >&2
   local tar
   tar="$CACHE_DIR/$(basename "$SEVENZIP_URL")"
-  [[ -f "$tar" ]] || fetch "$tar" "$SEVENZIP_URL"
+  [[ -f "$tar" ]] || fetch "$tar" "$SEVENZIP_URL" >&2
   check_sha256 "$tar" "$SEVENZIP_SHA256"
   tar xf "$tar" -C "$CACHE_DIR" 7zz
   chmod +x "$bin"
